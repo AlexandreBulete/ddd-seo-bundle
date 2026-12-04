@@ -1,3 +1,12 @@
+## [1.6.0] - 2026-12-04
+
+### 🚀 Features
+
+- Hreflang links in the sitemap
+
+### 📚 Documentation
+
+- Update CHANGELOG.md for 1.5.0
 ## [1.5.0] - 2026-11-27
 
 ### 🚀 Features
