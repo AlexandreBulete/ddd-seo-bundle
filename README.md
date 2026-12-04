@@ -215,6 +215,22 @@ final readonly class ReviewSitemapSource implements SitemapSourceInterface
 Autoconfigured. The fixed pages come first; a page set to noindex, or whose
 canonical points elsewhere, is left out.
 
+### In several languages
+
+An entry lists the page in every language it exists in, itself included —
+written as `xhtml:link rel="alternate" hreflang` links. Each version is an
+entry of its own, with the same list:
+
+```php
+$versions = ['fr' => '/blog/lire', 'en' => '/en/blog/read'];
+yield new SitemapEntry($id, '/blog/lire', $updatedAt, $versions);
+yield new SitemapEntry($translationId, '/en/blog/read', $updatedAt, $versions);
+```
+
+A page with a single version gets no link. The fixed pages do it on their
+own: a localized route (`home.fr`, `home.en`, as Symfony's localized routes
+or `ddd_localized` name them) is listed once per language.
+
 ## Use cases
 
 Commands: `SaveSeoEntry`, `ChangeSeoTemplate`, `ChangeSeoSettings`,

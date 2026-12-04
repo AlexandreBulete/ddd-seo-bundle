@@ -41,11 +41,12 @@ final readonly class SitemapAction
         $xml->startDocument('1.0', 'UTF-8');
         $xml->startElement('urlset');
         $xml->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+        $xml->writeAttribute('xmlns:xhtml', 'http://www.w3.org/1999/xhtml');
         $seen = [];
         if ($exclusions->indexing) {
             foreach ($this->sources as $source) {
                 foreach ($source->entries() as $entry) {
-                    $url = str_starts_with($entry->url, '/') ? $host . $entry->url : $entry->url;
+                    $url = self::absolute($entry->url, $host);
                     if ($exclusions->excludes($source->kind(), $entry->reference) || isset($seen[$url])) {
                         continue;
                     }
@@ -55,6 +56,16 @@ final readonly class SitemapAction
                     if ($entry->lastModified !== null) {
                         $xml->writeElement('lastmod', $entry->lastModified->format('Y-m-d'));
                     }
+                    // A page in a single language has no alternate to point to.
+                    if (count($entry->alternates) > 1) {
+                        foreach ($entry->alternates as $locale => $alternate) {
+                            $xml->startElement('xhtml:link');
+                            $xml->writeAttribute('rel', 'alternate');
+                            $xml->writeAttribute('hreflang', str_replace('_', '-', $locale));
+                            $xml->writeAttribute('href', self::absolute($alternate, $host));
+                            $xml->endElement();
+                        }
+                    }
                     $xml->endElement();
                 }
             }
@@ -63,5 +74,10 @@ final readonly class SitemapAction
         $xml->endDocument();
 
         return new Response($xml->outputMemory(), 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    private static function absolute(string $url, string $host): string
+    {
+        return str_starts_with($url, '/') ? $host . $url : $url;
     }
 }
