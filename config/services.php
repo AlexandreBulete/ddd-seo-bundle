@@ -43,6 +43,8 @@ return static function (ContainerConfigurator $container): void {
             $src . '/Infrastructure/Rendering/SeoView.php',
             $src . '/Infrastructure/Sitemap/SitemapEntry.php',
             $src . '/Infrastructure/Sitemap/SitemapSourceInterface.php',
+            $src . '/Infrastructure/Check/SeoSubject.php',
+            $src . '/Infrastructure/Check/SeoSubjectInterface.php',
         ]);
 
     $services->load('AlexandreBulete\DddSeoBundle\\Infrastructure\\Symfony\\Controller\\', $src . '/Infrastructure/Symfony/Controller/')

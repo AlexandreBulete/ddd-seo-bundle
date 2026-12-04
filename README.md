@@ -231,6 +231,44 @@ A page with a single version gets no link. The fixed pages do it on their
 own: a localized route (`home.fr`, `home.en`, as Symfony's localized routes
 or `ddd_localized` name them) is listed once per language.
 
+## Checks
+
+With `ddd-sylius-bundle`'s content checks, the SEO of a content is checked on
+what its page **shows**: the title and description once its SEO block, its
+kind's template and the site's pattern are applied.
+
+- the title shown is 30 to 60 characters long (Google cuts it beyond);
+- there is a description, of 120 characters at least;
+- the address is 75 characters at most;
+- a content kept out of the engines gets a single check saying so; a site
+  kept out of them (settings) gets none.
+
+The application tells, per kind of content, what its page renders with — the
+same variables its templates give `seo_head`:
+
+```php
+final readonly class PostSeoSubject implements SeoSubjectInterface
+{
+    public function checkKind(): string { return 'blog.post'; }  // the content checks' kind
+    public function seoKind(): string { return 'post'; }         // seo.kinds
+
+    public function subjects(array $ids): array
+    {
+        $subjects = [];
+        foreach ($this->posts($ids) as $id => $post) {
+            $subjects[$id] = new SeoSubject($post->id->toRfc4122(), ['title' => $post->title, 'site' => $this->siteName, 'url' => '/blog/' . $post->slug]);
+        }
+
+        return $subjects;
+    }
+}
+```
+
+```yaml
+seo:
+    checks: { title_min: 30, title_max: 60, description_min: 120, url_max: 75 }
+```
+
 ## Use cases
 
 Commands: `SaveSeoEntry`, `ChangeSeoTemplate`, `ChangeSeoSettings`,

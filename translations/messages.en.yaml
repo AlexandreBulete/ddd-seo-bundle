@@ -1,4 +1,14 @@
 seo:
+    checks:
+        noindex: "Kept out of the engines (SEO block): its title and description do not count."
+        title_ok: "Title shown, %count% characters: “%title%”."
+        title_short: "Short title shown (%count% characters, %min% to %max% advised): “%title%”."
+        title_long: "Long title shown (%count% characters): Google cuts it around %max%. “%title%”."
+        description_ok: "Description of %count% characters."
+        description_missing: "No description: Google takes one from the text, at random."
+        description_short: "Short description (%count% characters, %min% advised)."
+        url_ok: "Address of %count% characters."
+        url_long: "Long address (%count% characters, %max% at most advised)."
     section:
         site: "The site"
         person: "The site's author (structured data)"

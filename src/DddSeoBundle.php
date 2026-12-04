@@ -6,6 +6,7 @@ namespace AlexandreBulete\DddSeoBundle;
 
 use AlexandreBulete\DddSeoBundle\Infrastructure\Doctrine\Type\RedirectIdType;
 use AlexandreBulete\DddSeoBundle\Infrastructure\Doctrine\Type\SeoEntryIdType;
+use AlexandreBulete\DddSeoBundle\Infrastructure\Check\SeoSubjectInterface;
 use AlexandreBulete\DddSeoBundle\Infrastructure\Sitemap\SitemapSourceInterface;
 use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -28,6 +29,7 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
  *     routes: array<string, string>,
  *     forms: array<class-string, string>,
  *     search: array{route: ?string, parameter: string},
+ *     checks: array{title_min: int, title_max: int, description_min: int, url_max: int},
  *     admin: array{enabled: bool},
  * }
  */
@@ -82,6 +84,16 @@ final class DddSeoBundle extends AbstractBundle
                         ->scalarNode('parameter')->defaultValue('q')->cannotBeEmpty()->end()
                     ->end()
                 ->end()
+                ->arrayNode('checks')
+                    ->info('The limits of the SEO checks in the back office, on what a page shows (characters).')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('title_min')->defaultValue(30)->min(0)->info('Below it, a title says too little.')->end()
+                        ->integerNode('title_max')->defaultValue(60)->min(1)->info('Above it, results pages cut the title.')->end()
+                        ->integerNode('description_min')->defaultValue(120)->min(0)->info('Below it, a description says too little (above 160, the site shortens it).')->end()
+                        ->integerNode('url_max')->defaultValue(75)->min(1)->info('Above it, an address is long to read and to share.')->end()
+                    ->end()
+                ->end()
                 ->arrayNode('admin')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -104,7 +116,8 @@ final class DddSeoBundle extends AbstractBundle
             ->set('seo.kinds', $config['kinds'])
             ->set('seo.routes', $config['routes'])
             ->set('seo.forms', $config['forms'])
-            ->set('seo.search', $config['search']);
+            ->set('seo.search', $config['search'])
+            ->set('seo.checks', $config['checks']);
 
         $container->import($this->getPath() . '/config/services.php');
 
@@ -122,6 +135,8 @@ final class DddSeoBundle extends AbstractBundle
 
         $container->registerForAutoconfiguration(SitemapSourceInterface::class)
             ->addTag(SitemapSourceInterface::TAG);
+        $container->registerForAutoconfiguration(SeoSubjectInterface::class)
+            ->addTag(SeoSubjectInterface::TAG);
     }
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void

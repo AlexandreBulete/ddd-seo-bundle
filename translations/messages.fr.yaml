@@ -1,4 +1,14 @@
 seo:
+    checks:
+        noindex: "Exclu des moteurs (bloc SEO) : son titre et sa description ne comptent pas."
+        title_ok: "Titre affiché de %count% caractères : « %title% »."
+        title_short: "Titre affiché court (%count% caractères, %min% à %max% conseillés) : « %title% »."
+        title_long: "Titre affiché long (%count% caractères) : Google le coupe vers %max%. « %title% »."
+        description_ok: "Description de %count% caractères."
+        description_missing: "Pas de description : Google en tire une du texte, au hasard."
+        description_short: "Description courte (%count% caractères, %min% conseillés)."
+        url_ok: "Adresse de %count% caractères."
+        url_long: "Adresse longue (%count% caractères, %max% au plus conseillés)."
     section:
         site: "Le site"
         person: "L’auteur du site (données structurées)"
