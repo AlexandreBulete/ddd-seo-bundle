@@ -1,3 +1,12 @@
+## [1.7.0] - 2026-12-04
+
+### 🚀 Features
+
+- SEO checks on what a page shows
+
+### 📚 Documentation
+
+- Update CHANGELOG.md for 1.6.0
 ## [1.6.0] - 2026-12-04
 
 ### 🚀 Features
