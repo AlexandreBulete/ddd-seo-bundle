@@ -281,6 +281,39 @@ Queries: `FindSeoHead` and `FindSitemapExclusions` (`#[PublicAccess]`),
 Permissions: `seo.edit` (a page's SEO, the fixed pages), `seo.configure`
 (templates, settings) and `seo.redirect` (redirects).
 
+## MCP tools
+
+An MCP client (Claude, through [ddd-mcp-bundle](https://github.com/AlexandreBulete/ddd-mcp-bundle))
+reads what search results print and sets it: `get_seo` (the fields set by
+hand, what the page shows once its template is applied, with lengths and
+limits) and `set_seo` (title, description, noindex, share texts). Fixed pages
+are reached as kind `route`. The tools load only when ddd-mcp-bundle is installed (`composer
+require alexandrebulete/ddd-mcp-bundle`); they call the use cases through the
+buses, so an agent can do exactly what its role may, nothing more.
+
+Each kind of content is offered by implementing `SeoContentInterface` next to
+its `SeoSubjectInterface` (autoconfigured, tag `ddd_seo.content`): how its ids
+are written, whether one is online, and the permission that publishes it.
+Changing what engines read of a content online takes that permission.
+
+```php
+final readonly class PostSeoContent implements SeoContentInterface
+{
+    public function __construct(private QueryBusInterface $queryBus) {}
+
+    public function seoKind(): string { return 'post'; }
+
+    public function reference(string $id): string { return PostId::fromString($id)->toRfc4122(); }
+
+    public function isLive(string $reference): bool
+    {
+        return PostStatus::Published === $this->queryBus->ask(new FindPostQuery(PostId::fromString($reference)))->status;
+    }
+
+    public function publishPermission(): string { return 'blog.publish_post'; }
+}
+```
+
 ## Seams
 
 Ports bound in `config/services.php`, to rebind in the application:

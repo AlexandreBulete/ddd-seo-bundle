@@ -6,6 +6,7 @@ namespace AlexandreBulete\DddSeoBundle;
 
 use AlexandreBulete\DddSeoBundle\Infrastructure\Doctrine\Type\RedirectIdType;
 use AlexandreBulete\DddSeoBundle\Infrastructure\Doctrine\Type\SeoEntryIdType;
+use AlexandreBulete\DddSeoBundle\Infrastructure\Check\SeoContentInterface;
 use AlexandreBulete\DddSeoBundle\Infrastructure\Check\SeoSubjectInterface;
 use AlexandreBulete\DddSeoBundle\Infrastructure\Sitemap\SitemapSourceInterface;
 use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
@@ -127,6 +128,9 @@ final class DddSeoBundle extends AbstractBundle
         if (self::hasBundle($builder, DoctrineMigrationsBundle::class)) {
             $container->import($this->getPath() . '/config/services_migrations.php');
         }
+        if (self::hasBundle($builder, 'AlexandreBulete\\DddMcpBundle\\DddMcpBundle')) {
+            $container->import($this->getPath() . '/config/services_mcp.php');
+        }
     }
 
     public function build(ContainerBuilder $container): void
@@ -137,6 +141,8 @@ final class DddSeoBundle extends AbstractBundle
             ->addTag(SitemapSourceInterface::TAG);
         $container->registerForAutoconfiguration(SeoSubjectInterface::class)
             ->addTag(SeoSubjectInterface::TAG);
+        $container->registerForAutoconfiguration(SeoContentInterface::class)
+            ->addTag(SeoContentInterface::TAG);
     }
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
